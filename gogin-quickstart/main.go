@@ -1,7 +1,11 @@
 package main
 
 import (
+	"fmt"
+	"log"
 	"net/http"
+
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 )
@@ -86,6 +90,69 @@ func main() {
 		lastname := c.Query("lastname")
 
 		c.String(http.StatusOK, "Hello %s %s", name, lastname)
+	})
+
+	//////////////////
+	// Tutorial 5
+	//////////////////
+	router.POST("/form_post", func(c *gin.Context) {
+
+		message := c.PostForm("message")
+
+		nick := c.DefaultPostForm("nick", "anonymous")
+
+		c.JSON(200, gin.H{
+			"status":  "posted",
+			"message": message,
+			"nick":    nick,
+		})
+
+		//////////////
+		// Tutorial 6
+		//////////////
+
+		router.POST("/post", func(c *gin.Context) {
+
+			ids := c.QueryMap("ids")
+			names := c.PostFormMap("names")
+
+			fmt.Printf("%v, %v", ids, names)
+
+			c.JSON(200, gin.H{
+				"ids":   ids,
+				"names": names,
+			})
+		})
+
+		//////////////
+		// Tutorial 7
+		//////////////
+
+		// set a lower memory limit for multipart forms, default is 32 MiB
+		router.MaxMultipartMemory = 8 << 20 // 8 MiB
+
+		router.POST("/upload", func(c *gin.Context) {
+
+			// single file
+			file, err := c.FormFile("file")
+
+			if err != nil {
+
+				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+
+				return
+			}
+
+			log.Printf("%v\n", file.Filename)
+
+			// Upload file to specific destination
+			dst := filepath.Join("./files/", file.Filename)
+
+			c.SaveUploadedFile(file, dst)
+
+			c.String(http.StatusOK, fmt.Sprintf("'%s' uploaded!", file.Filename))
+
+		})
 	})
 
 	router.Run() // listen to localhost:8080 by default
