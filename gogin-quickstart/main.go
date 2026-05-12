@@ -153,6 +153,10 @@ func main() {
 			c.String(http.StatusOK, fmt.Sprintf("'%s' uploaded!", file.Filename))
 
 		})
+
+		//////////////
+		// Tutorial 8
+		//////////////
 	})
 
 	router.Run() // listen to localhost:8080 by default
